@@ -2,6 +2,12 @@
 
 A full stack web application designed to streamline IT support requests within organizations. ResolveHub enables employees to raise, manage and track technical issues while allowing IT administrators to monitor and resolve support tickets efficiently.
 
+## Live Demo
+
+[Launch ResolveHub](https://resolvehub.pythonanywhere.com/)
+
+Hosted on PythonAnywhere.
+
 ## Problem Statement
 
 Organizations often manage technical complaints through emails, phone calls and informal communication, making it difficult to track issues, prioritize requests and monitor resolution progress.
