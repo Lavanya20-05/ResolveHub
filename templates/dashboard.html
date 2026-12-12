@@ -1,0 +1,274 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Dashboard | ResolveHub{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between
+            align-items-center mb-4 gap-3">
+
+    <div>
+        <span class="text-muted small">WORKSPACE / DASHBOARD</span>
+
+        <h2 class="fw-bold mt-1">
+
+            {% if user.is_staff %}
+                Administrator Dashboard
+            {% else %}
+                Employee Dashboard
+            {% endif %}
+
+        </h2>
+
+        <p class="text-muted mb-0">
+            Welcome, {{ user.first_name|default:user.username }}
+        </p>
+    </div>
+
+    {% if not user.is_staff %}
+    <a href="{% url 'create_ticket' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i> Create Ticket
+    </a>
+    {% endif %}
+
+</div>
+
+<!-- Statistics -->
+
+<div class="row g-3 mb-4">
+
+    <div class="col-6 col-lg">
+        <div class="stat-card">
+            <i class="bi bi-ticket-perforated text-primary"></i>
+            <p>Total Tickets</p>
+            <h2>{{ stats.total }}</h2>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg">
+        <div class="stat-card">
+            <i class="bi bi-exclamation-circle text-warning"></i>
+            <p>Open</p>
+            <h2>{{ stats.open }}</h2>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg">
+        <div class="stat-card">
+            <i class="bi bi-hourglass-split text-primary"></i>
+            <p>In Progress</p>
+            <h2>{{ stats.in_progress }}</h2>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg">
+        <div class="stat-card">
+            <i class="bi bi-check-circle text-success"></i>
+            <p>Resolved</p>
+            <h2>{{ stats.resolved }}</h2>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg">
+        <div class="stat-card">
+            <i class="bi bi-archive text-secondary"></i>
+            <p>Closed</p>
+            <h2>{{ stats.closed }}</h2>
+        </div>
+    </div>
+
+</div>
+
+<!-- Search and filters -->
+
+<div class="panel mb-4">
+
+    <form method="GET" class="row g-3">
+
+        <div class="col-md-5">
+            <input type="text" name="search"
+                   placeholder="Search support tickets..."
+                   value="{{ search }}"
+                   class="form-control">
+        </div>
+
+        <div class="col-md-3">
+            <select name="status" class="form-select">
+
+                <option value="">All Statuses</option>
+
+                {% for value, label in status_choices %}
+
+                <option value="{{ value }}"
+                    {% if selected_status == value %}selected{% endif %}>
+                    {{ label }}
+                </option>
+
+                {% endfor %}
+
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <select name="priority" class="form-select">
+
+                <option value="">All Priorities</option>
+
+                {% for value, label in priority_choices %}
+
+                <option value="{{ value }}"
+                    {% if selected_priority == value %}selected{% endif %}>
+                    {{ label }}
+                </option>
+
+                {% endfor %}
+
+            </select>
+        </div>
+
+        <div class="col-md-2 d-flex gap-2">
+
+            <button class="btn btn-primary flex-grow-1">
+                Filter
+            </button>
+
+            <a href="{% url 'dashboard' %}"
+               class="btn btn-outline-secondary">
+                Reset
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+<!-- Ticket table -->
+
+<div class="panel">
+
+    <h5 class="fw-bold mb-3">
+
+        {% if user.is_staff %}
+            All Support Tickets
+        {% else %}
+            My Support Tickets
+        {% endif %}
+
+    </h5>
+
+    <div class="table-responsive">
+
+        <table class="table align-middle table-hover">
+
+            <thead>
+                <tr>
+                    <th>Ticket ID</th>
+                    <th>Title</th>
+
+                    {% if user.is_staff %}
+                    <th>Employee</th>
+                    {% endif %}
+
+                    <th>Category</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for ticket in tickets %}
+
+                <tr>
+
+                    <td class="fw-semibold">
+                        TKT-{{ ticket.id|stringformat:"04d" }}
+                    </td>
+
+                    <td>{{ ticket.title }}</td>
+
+                    {% if user.is_staff %}
+                    <td>{{ ticket.employee.username }}</td>
+                    {% endif %}
+
+                    <td>{{ ticket.category }}</td>
+
+                    <td>
+                        <span class="priority priority-{{ ticket.priority|lower }}">
+                            {{ ticket.priority }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="ticket-status status-{{ ticket.status|slugify }}">
+                            {{ ticket.status }}
+                        </span>
+                    </td>
+
+                    <td>{{ ticket.created_at|date:"d M Y" }}</td>
+
+                    <td class="text-nowrap">
+
+                        <a href="{% url 'ticket_detail' ticket.id %}"
+                           class="btn btn-sm btn-outline-primary"
+                           title="View Ticket">
+                            <i class="bi bi-eye"></i>
+                        </a>
+
+                        {% if user.is_staff %}
+
+                        <a href="{% url 'update_status' ticket.id %}"
+                           class="btn btn-sm btn-outline-success"
+                           title="Update Status">
+                            <i class="bi bi-check2-square"></i>
+                        </a>
+
+                        {% elif ticket.status == 'Open' %}
+
+                        <a href="{% url 'edit_ticket' ticket.id %}"
+                           class="btn btn-sm btn-outline-secondary"
+                           title="Edit Ticket">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+
+                        <a href="{% url 'delete_ticket' ticket.id %}"
+                           class="btn btn-sm btn-outline-danger"
+                           title="Delete Ticket">
+                            <i class="bi bi-trash"></i>
+                        </a>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="8" class="text-center py-5">
+
+                        <i class="bi bi-inbox fs-1 text-muted"></i>
+
+                        <p class="text-muted mt-2">
+                            No support tickets found.
+                        </p>
+
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

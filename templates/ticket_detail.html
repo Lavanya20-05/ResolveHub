@@ -1,0 +1,113 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Ticket Details | ResolveHub{% endblock %}
+
+{% block content %}
+
+<a href="{% url 'dashboard' %}"
+   class="text-decoration-none">
+    <i class="bi bi-arrow-left"></i> Back to Dashboard
+</a>
+
+<div class="panel mt-3">
+
+    <div class="d-flex flex-wrap justify-content-between
+                align-items-center gap-2 mb-4">
+
+        <div>
+            <p class="text-muted mb-1">
+                TKT-{{ ticket.id|stringformat:"04d" }}
+            </p>
+
+            <h3 class="fw-bold">{{ ticket.title }}</h3>
+        </div>
+
+        <span class="ticket-status status-{{ ticket.status|slugify }}">
+            {{ ticket.status }}
+        </span>
+
+    </div>
+
+    <div class="row g-4 mb-4">
+
+        <div class="col-md-4">
+            <small class="text-muted">Employee</small>
+            <p class="fw-semibold">{{ ticket.employee.username }}</p>
+        </div>
+
+        <div class="col-md-4">
+            <small class="text-muted">Department</small>
+            <p class="fw-semibold">{{ ticket.department }}</p>
+        </div>
+
+        <div class="col-md-4">
+            <small class="text-muted">Category</small>
+            <p class="fw-semibold">{{ ticket.category }}</p>
+        </div>
+
+        <div class="col-md-4">
+            <small class="text-muted">Priority</small>
+            <p class="fw-semibold">{{ ticket.priority }}</p>
+        </div>
+
+        <div class="col-md-4">
+            <small class="text-muted">Created At</small>
+            <p>{{ ticket.created_at|date:"d M Y, h:i A" }}</p>
+        </div>
+
+        <div class="col-md-4">
+            <small class="text-muted">Last Updated</small>
+            <p>{{ ticket.updated_at|date:"d M Y, h:i A" }}</p>
+        </div>
+
+    </div>
+
+    <hr>
+
+    <h5 class="fw-bold">Issue Description</h5>
+
+    <div class="description-box mb-4">
+        {{ ticket.description|linebreaksbr }}
+    </div>
+
+    <h5 class="fw-bold">Resolution Note</h5>
+
+    <div class="description-box mb-4">
+        {{ ticket.resolution_note|default:"No resolution note available yet."|linebreaksbr }}
+    </div>
+
+    {% if user.is_staff %}
+
+        <a href="{% url 'update_status' ticket.id %}"
+           class="btn btn-primary">
+            Update Status
+        </a>
+
+        <a href="{% url 'edit_ticket' ticket.id %}"
+           class="btn btn-outline-secondary">
+            Edit Ticket
+        </a>
+
+        <a href="{% url 'delete_ticket' ticket.id %}"
+           class="btn btn-outline-danger">
+            Delete Ticket
+        </a>
+
+    {% elif ticket.status == 'Open' %}
+
+        <a href="{% url 'edit_ticket' ticket.id %}"
+           class="btn btn-primary">
+            Edit Ticket
+        </a>
+
+        <a href="{% url 'delete_ticket' ticket.id %}"
+           class="btn btn-outline-danger">
+            Delete Ticket
+        </a>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
